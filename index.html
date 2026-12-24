@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Why does pressing a guitar string make a higher note? Try it on an interactive string.">
+<title>Git Guitarist: why pressing a string raises the pitch</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="#top">Git Guitarist</a>
+  <a href="#howto">How to use</a>
+  <a href="#lab">Lab</a>
+  <a href="#hunt">Octave hunt</a>
+  <a href="#frets">Frets</a>
+  <a href="#physics">Physics</a>
+  <a href="#terms">Terms</a>
+  <button id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+</nav>
+
+<main id="top">
+  <header>
+    <h1>Why does pressing a guitar string make a higher note?</h1>
+    <p>Pressing the string makes the part that vibrates shorter. A shorter string vibrates faster, and faster vibration sounds higher. Try it below.</p>
+    <button id="heroPluck" type="button">Pluck the open string</button>
+  </header>
+
+  <section id="howto">
+    <h2>How to use this</h2>
+    <ol>
+      <li>Press <b>Pluck string</b> to hear it. If you hear nothing, check your volume and that the button at the top says "Sound: on".</li>
+      <li>Drag the red dot along the string. The dot is your finger. Let go and the string plays.</li>
+      <li>Watch the numbers under the string. As the vibrating part gets shorter, the frequency goes up.</li>
+      <li>Change one slider at a time and pluck again, so you can hear what that slider does.</li>
+      <li>Press <b>Reset</b> to go back to the starting settings.</li>
+    </ol>
+    <p>On a keyboard: <kbd>Space</kbd> plucks, <kbd>←</kbd> <kbd>→</kbd> move your finger (hold <kbd>Shift</kbd> for bigger steps), and <kbd>M</kbd> mutes.</p>
+  </section>
+
+  <section id="lab">
+    <h2>1. The lab</h2>
+    <p>Only the part to the right of your finger vibrates.</p>
+
+    <svg id="stringSvg" viewBox="0 0 1000 260" role="img" aria-label="Guitar string. Drag the red dot to change the vibrating length.">
+      <rect class="board" x="30" y="52" width="940" height="156"/>
+      <g id="labFrets"></g>
+      <rect class="nut" x="36" y="58" width="9" height="144"/>
+      <rect class="bridge" x="955" y="58" width="9" height="144"/>
+      <line id="deadStr" x1="45" y1="130" x2="45" y2="130"/>
+      <path id="liveStr" d=""/>
+      <g id="fingerG">
+        <circle class="finger" r="15" cy="130"/>
+        <text id="fingerLbl" x="0" y="40" text-anchor="middle"></text>
+      </g>
+      <text x="45" y="238">nut</text>
+      <text x="955" y="238" text-anchor="end">bridge</text>
+      <text id="lenLbl" x="500" y="238" text-anchor="middle"></text>
+    </svg>
+
+    <button id="pluckBtn" type="button" class="primary">Pluck string</button>
+
+    <dl class="readouts">
+      <div><dt>Note</dt><dd id="noteVal">E2</dd></div>
+      <div><dt>Frequency</dt><dd><span id="freqVal">82.4</span> Hz</dd></div>
+      <div><dt>Detune</dt><dd><span id="centsVal">+0</span> cents</dd></div>
+      <div><dt>Pitch ratio</dt><dd id="ratioVal">×1.00</dd></div>
+    </dl>
+
+    <div class="bars">
+      <div class="bar-row"><span>Open</span><div class="bar-track"><div class="bar-fill open" id="barOpen"></div></div><span id="barOpenVal"></span></div>
+      <div class="bar-row"><span>Pressed</span><div class="bar-track"><div class="bar-fill" id="barPressed"></div></div><span id="barPressedVal"></span></div>
+      <p class="note">Bar lengths use a square-root scale so that high values still fit.</p>
+    </div>
+
+    <h3>Controls</h3>
+    <div class="controls">
+      <div class="ctl">
+        <label for="posSlider">Finger position <output id="posOut"></output></label>
+        <input type="range" id="posSlider" min="0" max="90" step="0.1" value="0">
+        <small>How far along the string you press. 0% means not pressing at all.</small>
+      </div>
+      <div class="ctl">
+        <label for="stringSel">String</label>
+        <select id="stringSel">
+          <option value="E2">Low E (82.41 Hz)</option>
+          <option value="A2">A (110.00 Hz)</option>
+          <option value="D3">D (146.83 Hz)</option>
+          <option value="G3">G (196.00 Hz)</option>
+          <option value="B3">B (246.94 Hz)</option>
+          <option value="E4">High E (329.63 Hz)</option>
+        </select>
+        <small>Which of the six guitar strings you are playing.</small>
+      </div>
+      <div class="ctl">
+        <label for="tensionSlider">Tension <output id="tensionOut"></output></label>
+        <input type="range" id="tensionSlider" min="25" max="400" step="1" value="100">
+        <small>How tight the string is. Tighter sounds higher.</small>
+      </div>
+      <div class="ctl">
+        <label for="gaugeSlider">String mass <output id="gaugeOut"></output></label>
+        <input type="range" id="gaugeSlider" min="25" max="400" step="1" value="100">
+        <small>How heavy the string is for its length. Heavier sounds lower.</small>
+      </div>
+      <div class="ctl">
+        <label for="forceSlider">Pluck force <output id="forceOut"></output></label>
+        <input type="range" id="forceSlider" min="10" max="100" step="1" value="80">
+        <small>How hard you pluck. Changes loudness, not pitch.</small>
+      </div>
+      <div class="ctl">
+        <label for="decaySlider">Sustain <output id="decayOut"></output></label>
+        <input type="range" id="decaySlider" min="0" max="100" step="1" value="65">
+        <small>How long the note keeps ringing.</small>
+      </div>
+      <div class="ctl">
+        <label for="brightSlider">Tone <output id="brightOut"></output></label>
+        <input type="range" id="brightSlider" min="0" max="100" step="1" value="55">
+        <small>Low is soft and dull, high is sharp and bright.</small>
+      </div>
+      <div class="ctl">
+        <label for="ampSlider">Vibration zoom <output id="ampOut"></output></label>
+        <input type="range" id="ampSlider" min="20" max="150" step="1" value="100">
+        <small>Makes the movement on screen bigger or smaller. No effect on sound.</small>
+      </div>
+    </div>
+
+    <div class="row">
+      <label><input type="checkbox" id="snapTgl"> Snap to frets</label>
+      <label><input type="checkbox" id="guidesTgl" checked> Show fret lines</label>
+    </div>
+    <div class="row">
+      <button id="resetBtn" type="button">Reset</button>
+      <button id="randBtn" type="button">Randomize</button>
+      <button id="exportBtn" type="button">Download this sound (.wav)</button>
+    </div>
+    <p id="status" class="note" role="status"></p>
+  </section>
+
+  <section id="hunt">
+    <h2>2. Octave hunt</h2>
+    <p>Find three notes by moving your finger.</p>
+    <ol>
+      <li>Press <b>Hear the target</b>. You hear the unpressed note, then the note to find.</li>
+      <li>Move your finger in the lab until the marker below lines up with the target line.</li>
+      <li>Press <b>Check my answer</b>. Anything within 25 cents counts.</li>
+    </ol>
+
+    <div id="huntPlay">
+      <p><b id="targetChip"></b><br><span class="note">Round <span id="roundVal">1</span> of 3. Attempts: <span id="attemptsVal">0</span>. Best: <span id="bestVal">none yet</span>.</span></p>
+      <div class="meter" aria-hidden="true">
+        <div class="meter-track"></div>
+        <div id="meterTarget"></div>
+        <div id="meterNeedle"></div>
+        <span style="left:0%">×1</span><span style="left:50%">×2</span><span style="left:79.2%">×3</span><span style="left:100%">×4</span>
+      </div>
+      <p id="centsChip"></p>
+      <p id="huntMsg"></p>
+      <div class="row">
+        <button id="hearTargetBtn" type="button">Hear the target</button>
+        <button id="lockBtn" type="button" class="primary">Check my answer</button>
+      </div>
+    </div>
+
+    <div id="huntDone" hidden>
+      <h3>You found all three.</h3>
+      <p>×2 is at half the string's length from the nut, ×3 at two thirds, and ×4 at three quarters. Simple fractions of the string give notes that sound good together.</p>
+      <p id="finalScore"></p>
+      <button id="huntRestart" type="button">Play again</button>
+    </div>
+  </section>
+
+  <section id="frets">
+    <h2>3. Why frets get closer together</h2>
+    <p>A fret does the job of your finger: it sets where the string stops. Each fret divides the vibrating length by about 1.0595, so after 12 frets the length is exactly half. Tap a fret to hear it.</p>
+    <svg id="fretSvg" viewBox="0 0 1000 200" role="img" aria-label="Guitar neck with 24 frets you can tap"></svg>
+    <p id="fretReadout"></p>
+    <div class="row">
+      <button id="scaleBtn" type="button">Play the E minor scale</button>
+      <span class="note" id="scaleStatus"></span>
+    </div>
+
+    <h3>Gap between frets</h3>
+    <p>Each gap is about 5.6% smaller than the one before it. Tap a bar to see its width.</p>
+    <div class="gap-chart" id="gapChart"></div>
+    <p class="note" id="gapReadout">Fret 1 on the left, fret 24 on the right.</p>
+
+    <h3>Check the math</h3>
+    <p>Low E string, 650 mm long.</p>
+    <table>
+      <thead><tr><th>Fret</th><th>Length left</th><th>Frequency</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>650.0 mm</td><td>82.41 Hz</td><td>E2</td></tr>
+        <tr><td>5</td><td>486.9 mm</td><td>110.00 Hz</td><td>A2</td></tr>
+        <tr><td>12</td><td>325.0 mm</td><td>164.82 Hz</td><td>E3 (one octave up)</td></tr>
+        <tr><td>24</td><td>162.5 mm</td><td>329.64 Hz</td><td>E4 (two octaves up)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="physics">
+    <h2>4. The formula</h2>
+    <p>This is Mersenne's law, from the 1600s.</p>
+    <p class="formula">f = (1 / 2L) × √(T / μ)</p>
+    <ul>
+      <li><b>f</b> is frequency, <b>L</b> is vibrating length, <b>T</b> is tension, and <b>μ</b> (the Greek letter "mu") is mass per unit length.</li>
+      <li><b>Length:</b> half the length gives double the frequency. <span class="live" id="liveL"></span></li>
+      <li><b>Tension:</b> four times the tension gives double the frequency. <span class="live" id="liveT"></span></li>
+      <li><b>Mass:</b> four times the mass gives half the frequency. <span class="live" id="liveM"></span></li>
+    </ul>
+    <p><b>Try this:</b> set tension to 400% and pluck. The note jumps up one octave. Then also set string mass to 400%. It comes back down to where it started.</p>
+  </section>
+
+  <section id="terms">
+    <h2>What the words mean</h2>
+    <dl class="terms">
+      <dt>Pluck</dt><dd>Pull the string and let go.</dd>
+      <dt>Open string</dt><dd>A string played without pressing it anywhere.</dd>
+      <dt>Nut</dt><dd>The small ridge at the head end of the neck where the string starts vibrating.</dd>
+      <dt>Bridge</dt><dd>The support on the guitar body where the string stops vibrating.</dd>
+      <dt>Fret</dt><dd>A metal strip across the neck. Pressing just behind it makes the string vibrate from that fret to the bridge.</dd>
+      <dt>Scale length</dt><dd>The vibrating length of an open string, from nut to bridge. Here it is 650 mm.</dd>
+      <dt>Pitch</dt><dd>How high or low a note sounds.</dd>
+      <dt>Frequency (Hz)</dt><dd>How many times the string vibrates each second. 1 Hz is once per second.</dd>
+      <dt>Note</dt><dd>The name of a pitch, such as E2 or A2. The number says which octave it is in.</dd>
+      <dt>♯ (sharp)</dt><dd>One fret higher than the letter. F♯ is one step above F.</dd>
+      <dt>Octave</dt><dd>The jump to a note with double the frequency. It sounds like the same note, only higher.</dd>
+      <dt>Cents</dt><dd>A small unit of pitch. 100 cents is one fret; 1200 cents is one octave.</dd>
+      <dt>Detune</dt><dd>How far the sound is from the nearest exact note, in cents. Negative is below it, positive is above it.</dd>
+      <dt>Pitch ratio</dt><dd>The pressed frequency divided by the open frequency. ×2 means twice as fast.</dd>
+      <dt>Tension</dt><dd>How hard the string is being pulled. Tuning pegs change this.</dd>
+      <dt>String mass (gauge)</dt><dd>How heavy or thick the string is.</dd>
+      <dt>Sustain</dt><dd>How long a note rings before fading out.</dd>
+      <dt>E minor scale</dt><dd>A set of notes going up from E: E, F♯, G, A, B, C, D, E.</dd>
+    </dl>
+  </section>
+</main>
+
+<footer>
+  <p>Built for the <a href="https://explorables.hackclub.com/" target="_blank" rel="noopener">Hack Club Explorables Challenge</a>. The sound is generated in your browser with the Karplus–Strong plucked-string algorithm.</p>
+</footer>
+
+<noscript><p>This page needs JavaScript to make sound and move the string.</p></noscript>
+<script src="script.js"></script>
+</body>
+</html>
