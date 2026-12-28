@@ -90,19 +90,6 @@
           <option value="G3">G (196.00 Hz)</option>
           <option value="B3">B (246.94 Hz)</option>
           <option value="E4">High E (329.63 Hz)</option>
-        </select>
-        <small>Which of the six guitar strings you are playing.</small>
-      </div>
-      <div class="ctl">
-        <label for="tensionSlider">Tension <output id="tensionOut"></output></label>
-        <input type="range" id="tensionSlider" min="25" max="400" step="1" value="100">
-        <small>How tight the string is. Tighter sounds higher.</small>
-      </div>
-      <div class="ctl">
-        <label for="gaugeSlider">String mass <output id="gaugeOut"></output></label>
-        <input type="range" id="gaugeSlider" min="25" max="400" step="1" value="100">
-        <small>How heavy the string is for its length. Heavier sounds lower.</small>
-      </div>
       <div class="ctl">
         <label for="forceSlider">Pluck force <output id="forceOut"></output></label>
         <input type="range" id="forceSlider" min="10" max="100" step="1" value="80">
@@ -135,16 +122,7 @@
       <button id="exportBtn" type="button">Download this sound (.wav)</button>
     </div>
     <p id="status" class="note" role="status"></p>
-  </section>
 
-  <section id="hunt">
-    <h2>2. Octave hunt</h2>
-    <p>Find three notes by moving your finger.</p>
-    <ol>
-      <li>Press <b>Hear the target</b>. You hear the unpressed note, then the note to find.</li>
-      <li>Move your finger in the lab until the marker below lines up with the target line.</li>
-      <li>Press <b>Check my answer</b>. Anything within 25 cents counts.</li>
-    </ol>
 
     <div id="huntPlay">
       <p><b id="targetChip"></b><br><span class="note">Round <span id="roundVal">1</span> of 3. Attempts: <span id="attemptsVal">0</span>. Best: <span id="bestVal">none yet</span>.</span></p>
@@ -170,34 +148,14 @@
     </div>
   </section>
 
-  <section id="frets">
-    <h2>3. Why frets get closer together</h2>
-    <p>A fret does the job of your finger: it sets where the string stops. Each fret divides the vibrating length by about 1.0595, so after 12 frets the length is exactly half. Tap a fret to hear it.</p>
-    <svg id="fretSvg" viewBox="0 0 1000 200" role="img" aria-label="Guitar neck with 24 frets you can tap"></svg>
-    <p id="fretReadout"></p>
-    <div class="row">
-      <button id="scaleBtn" type="button">Play the E minor scale</button>
-      <span class="note" id="scaleStatus"></span>
-    </div>
+
 
     <h3>Gap between frets</h3>
     <p>Each gap is about 5.6% smaller than the one before it. Tap a bar to see its width.</p>
     <div class="gap-chart" id="gapChart"></div>
     <p class="note" id="gapReadout">Fret 1 on the left, fret 24 on the right.</p>
 
-    <h3>Check the math</h3>
-    <p>Low E string, 650 mm long.</p>
-    <table>
-      <thead><tr><th>Fret</th><th>Length left</th><th>Frequency</th><th>Note</th></tr></thead>
-      <tbody>
-        <tr><td>0</td><td>650.0 mm</td><td>82.41 Hz</td><td>E2</td></tr>
-        <tr><td>5</td><td>486.9 mm</td><td>110.00 Hz</td><td>A2</td></tr>
-        <tr><td>12</td><td>325.0 mm</td><td>164.82 Hz</td><td>E3 (one octave up)</td></tr>
-        <tr><td>24</td><td>162.5 mm</td><td>329.64 Hz</td><td>E4 (two octaves up)</td></tr>
-      </tbody>
-    </table>
-  </section>
-
+  
   <section id="physics">
     <h2>4. The formula</h2>
     <p>This is Mersenne's law, from the 1600s.</p>
