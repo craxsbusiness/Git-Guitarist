@@ -88,19 +88,6 @@ svg text { fill: var(--muted); font-size: 16px; }
 .ctl small { display: block; }
 
 /* octave hunt meter */
-.meter { position: relative; height: 56px; margin: 8px 8px 4px; }
-.meter-track { position: absolute; left: 0; right: 0; top: 20px; height: 4px; background: var(--line); }
-#meterTarget, #meterNeedle { position: absolute; transform: translateX(-50%); }
-#meterTarget { top: 6px; width: 3px; height: 32px; background: var(--text); }
-#meterNeedle { top: 14px; width: 16px; height: 16px; border-radius: 50%; background: var(--finger); }
-.meter span { position: absolute; top: 38px; transform: translateX(-50%); font-size: 0.8rem; color: var(--muted); }
-
-.gap-chart { display: flex; align-items: flex-end; gap: 2px; height: 100px; }
-.gap-bar { flex: 1; background: var(--accent); border: 0; border-radius: 0; padding: 0; min-width: 0; }
-
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; }
-
 .formula { font-size: 1.5rem; text-align: center; background: var(--soft); padding: 16px; }
 .live { display: block; color: var(--muted); }
 
