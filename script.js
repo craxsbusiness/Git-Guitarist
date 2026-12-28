@@ -15,14 +15,7 @@ const openFreq = () => STRINGS[S.string] * Math.sqrt(S.tension / S.gauge);
 const curFreq = () => openFreq() / (1 - S.pos / 100);
 const fretToPos = n => (1 - Math.pow(2, -n / 12)) * 100;
 const posToFret = p => Math.round(-12 * Math.log2(1 - p / 100));
-const fretX = n => NUT + (1 - Math.pow(2, -n / 12)) * SPAN;
-
-function noteInfo(f) {
-  const n = Math.round(12 * Math.log2(f / 440));
-  // n counts semitones from A4, but octave numbers change at C, 9 semitones below A
-  const octave = 4 + Math.floor((n + 9) / 12);
-  const exact = 440 * Math.pow(2, n / 12);
-  return { name: NAMES[((n % 12) + 12) % 12] + octave, cents: Math.round(1200 * Math.log2(f / exact)) };
+const fretX = n => NUT + (1 - Math.pow(2, -n / 12)) * SPANn % 12) + 12) % 12] + octave, cents: Math.round(1200 * Math.log2(f / exact)) };
 }
 
 /* ========== audio (Karplus-Strong) ========== */
@@ -228,16 +221,7 @@ function updateUI() {
   $("barPressedVal").textContent = f.toFixed(1) + " Hz";
 
   fretMarker.setAttribute("cx", fx);
-  const hx0 = fret === 0 ? NUT : fretX(fret - 1);
-  fretHi.setAttribute("x", hx0);
-  fretHi.setAttribute("width", fretX(fret) - hx0);
-
-  $("liveL").textContent = "Now: L = " + Math.round(SCALE_MM * rem) + " mm, f = " + f.toFixed(1) + " Hz";
-  $("liveT").textContent = "Now: tension ×" + (S.tension / 100).toFixed(2) + ", pitch ×" + Math.sqrt(S.tension / 100).toFixed(2);
-  $("liveM").textContent = "Now: mass ×" + (S.gauge / 100).toFixed(2) + ", pitch ×" + (1 / Math.sqrt(S.gauge / 100)).toFixed(2);
-
-  updateHuntMeter(1 / rem);
-}
+  
 
 /* ========== dragging the finger ========== */
 const stringSvg = $("stringSvg");
@@ -299,14 +283,7 @@ $("randBtn").addEventListener("click", () => {
   S.tension = 50 + Math.round(Math.random() * 150);
   S.gauge = 60 + Math.round(Math.random() * 100);
   S.bright = 20 + Math.round(Math.random() * 70);
-  syncControls();
-  setPos(5 + Math.random() * 70);
-  pluck();
-});
-$("exportBtn").addEventListener("click", () => {
-  ensureCtx();
-  if (!AC) {
-    $("status").textContent = "This browser does not support audio.";
+ audio.";
     return;
   }
   const f = curFreq();
@@ -338,19 +315,7 @@ let round = 0, attempts = 0, huntOver = false, best = null;
 try { best = parseInt(localStorage.getItem("stringlab-best"), 10) || null; } catch (e) {}
 
 function updateHuntMeter(ratio) {
-  $("meterNeedle").style.left = clamp(Math.log(ratio) / Math.log(4) * 100, 0, 100) + "%";
-  if (huntOver) return;
-  const t = TARGETS[round];
-  $("meterTarget").style.left = (Math.log(t.r) / Math.log(4) * 100) + "%";
-  const cents = Math.round(1200 * Math.log2(ratio / t.r));
-  $("centsChip").textContent = (cents >= 0 ? "+" : "") + cents + " cents from the target";
-}
-
-function setRound() {
-  const t = TARGETS[round];
-  $("targetChip").textContent = "Target: ×" + t.r + " (" + t.label + ")";
-  $("roundVal").textContent = round + 1;
-  $("huntMsg").textContent = "";
+  $("meterNeedle").style.left = clamp(Math.log(ratio) / $("huntMsg").textContent = "";
   updateHuntMeter(1 / (1 - S.pos / 100));
 }
 
@@ -390,31 +355,6 @@ $("hearTargetBtn").addEventListener("click", () => {
   if (huntOver) return;
   const f0 = openFreq();
   pluck(f0);
-  setTimeout(() => pluck(f0 * TARGETS[round].r), 500);
-});
-
-$("huntRestart").addEventListener("click", () => {
-  round = 0;
-  attempts = 0;
-  huntOver = false;
-  $("attemptsVal").textContent = "0";
-  $("huntDone").hidden = true;
-  $("huntPlay").hidden = false;
-  setRound();
-});
-
-/* ========== scale player ========== */
-const SCALE_FRETS = [0, 2, 3, 5, 7, 8, 10, 12];
-let scaleTimer = null, scaleIdx = 0;
-
-function stopScale() {
-  clearTimeout(scaleTimer);
-  scaleTimer = null;
-  scaleIdx = 0;
-  $("scaleBtn").textContent = "Play the E minor scale";
-  $("scaleStatus").textContent = "Frets 0, 2, 3, 5, 7, 8, 10, 12";
-}
-
 function stepScale() {
   if (scaleIdx >= SCALE_FRETS.length) {
     stopScale();
